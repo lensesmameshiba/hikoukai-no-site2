@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>豆しばチェックリスト</title>
+  <link rel="icon" type="image/svg+xml" href="images/std_edamame.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;700;900&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    @font-face {
+      font-family: 'Corporate-Logo-Rounded-Bold-ver3';
+      src: local('Corporate Logo Rounded Bold ver3'),
+           local('Corporate-Logo-Rounded-Bold-ver3'),
+           local('CorporateLogoRoundedBoldver3');
+    }
+  </style>
+  <style>
+    :root {
+      --bg:           #ecf2e4;
+      --paper:        #f8fbf2;
+      --ink:          #1b2016;
+      --ink-sub:      #5b6852;
+      --ink-faint:    #a0ae94;
+      --accent:       #5e7e30;
+      --accent-light: #8cb858;
+      --cloud-line:   #bdc9ac;
+      --owned-bg:     #eef7e4;
+      --card-gap:     1px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Corporate-Logo-Rounded-Bold-ver3', 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 56px 32px 80px;
+    }
+
+    /* ===================== MASTHEAD ===================== */
+    .masthead {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .masthead-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      color: var(--ink-sub);
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+
+    .masthead-title {
+      font-family: 'Corporate-Logo-Rounded-Bold-ver3', 'Noto Serif JP', '游明朝', serif;
+      font-size: 52px;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+    }
+
+    .masthead-copy {
+      font-family: 'Corporate-Logo-Rounded-Bold-ver3', 'Noto Serif JP', serif;
+      font-size: 14px;
+      font-weight: 300;
+      color: var(--ink-sub);
+      letter-spacing: 0.15em;
+      margin-bottom: 28px;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--paper);
+      border: 1px solid var(--cloud-line);
+      padding: 10px 28px;
+    }
+
+    .progress-label {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--ink-sub);
+      white-space: nowrap;
+    }
+
+    .progress-bar {
+      width: 180px;
+      height: 3px;
+      background: #cdd9bc;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    }
+
+    .progress-count {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink);
+      white-space: nowrap;
+      min-width: 52px;
+    }
+
+    /* ===================== FILTER ===================== */
+    .filter-row {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 48px;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--cloud-line);
+      background: var(--paper);
+      padding: 7px 22px;
+      font-size: 12px;
+      font-family: 'Corporate-Logo-Rounded-Bold-ver3', 'Noto Sans JP', sans-serif;
+      cursor: pointer;
+      color: var(--ink-sub);
+      letter-spacing: 0.08em;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      margin-left: -1px;
+    }
+
+    .filter-btn:first-child { margin-left: 0; }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      z-index: 1;
+      position: relative;
+    }
+
+    /* ===================== SECTION ===================== */
+    .section {
+      margin-bottom: 60px;
+    }
+
+    .section.hidden { display: none; }
+
+    /* Scallop SVG top (bumps pointing up) */
+    .scallop-top {
+      display: block;
+      width: 100%;
+    }
+
+    /* Section header bar (framed between scallops) */
+    .section-header {
+      text-align: center;
+      background: transparent;
+      padding: 20px 0 24px;
+    }
+
+    .section-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--ink-sub);
+      margin-bottom: 4px;
+    }
+
+    .section-title {
+      font-family: 'Corporate-Logo-Rounded-Bold-ver3', 'Noto Serif JP', serif;
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .section-count {
+      font-size: 12px;
+      color: var(--ink-faint);
+      letter-spacing: 0.05em;
+    }
+
+    /* Scallop SVG bottom (bumps pointing down) */
+    .scallop-bottom {
+      display: block;
+      width: 100%;
+    }
+
+    /* ===================== CARDS GRID ===================== */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--card-gap);
+      background: var(--cloud-line);
+      border: 1px solid var(--cloud-line);
+      margin-top: 16px;
+    }
+
+    /* ---- Single card ---- */
+    .card {
+      background: var(--paper);
+      padding: 22px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.2s;
+      user-select: none;
+    }
+
+    @keyframes shiver {
+      0%   { transform: translateY(0); }
+      10%  { transform: translateY(-4px); }
+      20%  { transform: translateY(4px); }
+      30%  { transform: translateY(-4px); }
+      40%  { transform: translateY(3px); }
+      50%  { transform: translateY(-3px); }
+      60%  { transform: translateY(2px); }
+      70%  { transform: translateY(-2px); }
+      80%  { transform: translateY(1px); }
+      90%  { transform: translateY(-1px); }
+      100% { transform: translateY(0); }
+    }
+
+    .card:hover { background: #f4f9ea; }
+
+    .card-icon:hover { animation: shiver 0.5s ease; }
+
+    .card.owned { background: var(--owned-bg); }
+
+    /* Circular check stamp */
+    .card-stamp {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink-faint);
+      background: var(--paper);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: transparent;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    .card.owned .card-stamp {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Character image */
+    .card-icon {
+      width: 90px;
+      height: 90px;
+      margin: 8px 0 4px;
+      object-fit: contain;
+    }
+
+    .card.owned .card-icon {
+      filter: drop-shadow(0 2px 6px rgba(122, 92, 60, 0.18));
+    }
+
+    /* Character name */
+    .card-name {
+      font-family: 'Corporate-Logo-Rounded-Bold-ver3', 'Noto Serif JP', serif;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
+    /* Thin rule */
+    .card-rule {
+      width: 24px;
+      height: 1px;
+      background: var(--cloud-line);
+      flex-shrink: 0;
+    }
+
+    /* Feature text */
+    .card-feature {
+      font-size: 10px;
+      color: var(--ink-sub);
+      text-align: center;
+      line-height: 1.85;
+    }
+
+    /* Owned / not owned label */
+    .card-status {
+      margin-top: 6px;
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      color: var(--ink-faint);
+    }
+
+    .card.owned .card-status {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* ===================== EMPTY STATES ===================== */
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      font-size: 13px;
+      color: var(--ink-faint);
+      background: var(--paper);
+      border: 1px solid var(--cloud-line);
+      margin-top: 16px;
+    }
+
+    /* ===================== FOOTER ===================== */
+    .footer {
+      text-align: center;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--ink-faint);
+      margin-top: 40px;
+      padding-top: 24px;
+      border-top: 1px solid var(--cloud-line);
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ===== MASTHEAD ===== -->
+  <div class="masthead">
+    <div class="masthead-eyebrow">全 24 種類のキャラクターを集めよう</div>
+    <div class="masthead-title">豆しばチェックリスト</div>
+    <div class="masthead-copy">あなたのおうちにいる豆しばはどれ？</div>
+
+    <div class="progress-wrap">
+      <span class="progress-label">コレクション達成率</span>
+      <div class="progress-bar">
+        <div class="progress-fill" id="pfill" style="width:0%"></div>
+      </div>
+      <span class="progress-count"><span id="pcnt">0</span> / 24</span>
+    </div>
+  </div>
+
+  <!-- ===== FILTER ===== -->
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="setFilter('all', this)">すべて</button>
+    <button class="filter-btn" onclick="setFilter('owned', this)">所持あり</button>
+    <button class="filter-btn" onclick="setFilter('notOwned', this)">未所持</button>
+  </div>
+
+  <!-- ===== SECTION: 所持あり ===== -->
+  <div class="section" id="sec-owned">
+
+    <!-- Scallop top -->
+    <svg class="scallop-top" viewBox="0 0 960 22" height="22" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,22 Q20,2 40,22 Q60,2 80,22 Q100,2 120,22 Q140,2 160,22 Q180,2 200,22 Q220,2 240,22 Q260,2 280,22 Q300,2 320,22 Q340,2 360,22 Q380,2 400,22 Q420,2 440,22 Q460,2 480,22 Q500,2 520,22 Q540,2 560,22 Q580,2 600,22 Q620,2 640,22 Q660,2 680,22 Q700,2 720,22 Q740,2 760,22 Q780,2 800,22 Q820,2 840,22 Q860,2 880,22 Q900,2 920,22 Q940,2 960,22 L960,0 L0,0 Z" fill="#ecf2e4"/>
+      <path d="M0,22 Q20,2 40,22 Q60,2 80,22 Q100,2 120,22 Q140,2 160,22 Q180,2 200,22 Q220,2 240,22 Q260,2 280,22 Q300,2 320,22 Q340,2 360,22 Q380,2 400,22 Q420,2 440,22 Q460,2 480,22 Q500,2 520,22 Q540,2 560,22 Q580,2 600,22 Q620,2 640,22 Q660,2 680,22 Q700,2 720,22 Q740,2 760,22 Q780,2 800,22 Q820,2 840,22 Q860,2 880,22 Q900,2 920,22 Q940,2 960,22" stroke="#bdc9ac" stroke-width="1" fill="none"/>
+    </svg>
+
+    <div class="section-header">
+      <div class="section-eyebrow">おうちにいる</div>
+      <div class="section-title">所持している豆しば</div>
+      <div class="section-count" id="owned-cnt-label">0 種類</div>
+    </div>
+
+    <!-- Scallop bottom -->
+    <svg class="scallop-bottom" viewBox="0 0 960 22" height="22" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,0 Q20,20 40,0 Q60,20 80,0 Q100,20 120,0 Q140,20 160,0 Q180,20 200,0 Q220,20 240,0 Q260,20 280,0 Q300,20 320,0 Q340,20 360,0 Q380,20 400,0 Q420,20 440,0 Q460,20 480,0 Q500,20 520,0 Q540,20 560,0 Q580,20 600,0 Q620,20 640,0 Q660,20 680,0 Q700,20 720,0 Q740,20 760,0 Q780,20 800,0 Q820,20 840,0 Q860,20 880,0 Q900,20 920,0 Q940,20 960,0 L960,22 L0,22 Z" fill="#ecf2e4"/>
+      <path d="M0,0 Q20,20 40,0 Q60,20 80,0 Q100,20 120,0 Q140,20 160,0 Q180,20 200,0 Q220,20 240,0 Q260,20 280,0 Q300,20 320,0 Q340,20 360,0 Q380,20 400,0 Q420,20 440,0 Q460,20 480,0 Q500,20 520,0 Q540,20 560,0 Q580,20 600,0 Q620,20 640,0 Q660,20 680,0 Q700,20 720,0 Q740,20 760,0 Q780,20 800,0 Q820,20 840,0 Q860,20 880,0 Q900,20 920,0 Q940,20 960,0" stroke="#bdc9ac" stroke-width="1" fill="none"/>
+    </svg>
+
+    <div class="cards-grid" id="grid-owned"></div>
+    <div class="empty-state" id="empty-owned" style="display:none">
+      まだ所持しているしばがいません。<br>カードをクリックして所持をチェックしよう。
+    </div>
+  </div>
+
+  <!-- ===== SECTION: 未所持 ===== -->
+  <div class="section" id="sec-notOwned">
+
+    <svg class="scallop-top" viewBox="0 0 960 22" height="22" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,22 Q20,2 40,22 Q60,2 80,22 Q100,2 120,22 Q140,2 160,22 Q180,2 200,22 Q220,2 240,22 Q260,2 280,22 Q300,2 320,22 Q340,2 360,22 Q380,2 400,22 Q420,2 440,22 Q460,2 480,22 Q500,2 520,22 Q540,2 560,22 Q580,2 600,22 Q620,2 640,22 Q660,2 680,22 Q700,2 720,22 Q740,2 760,22 Q780,2 800,22 Q820,2 840,22 Q860,2 880,22 Q900,2 920,22 Q940,2 960,22 L960,0 L0,0 Z" fill="#ecf2e4"/>
+      <path d="M0,22 Q20,2 40,22 Q60,2 80,22 Q100,2 120,22 Q140,2 160,22 Q180,2 200,22 Q220,2 240,22 Q260,2 280,22 Q300,2 320,22 Q340,2 360,22 Q380,2 400,22 Q420,2 440,22 Q460,2 480,22 Q500,2 520,22 Q540,2 560,22 Q580,2 600,22 Q620,2 640,22 Q660,2 680,22 Q700,2 720,22 Q740,2 760,22 Q780,2 800,22 Q820,2 840,22 Q860,2 880,22 Q900,2 920,22 Q940,2 960,22" stroke="#bdc9ac" stroke-width="1" fill="none"/>
+    </svg>
+
+    <div class="section-header">
+      <div class="section-eyebrow">まだ会えていない</div>
+      <div class="section-title">未所持の豆しば</div>
+      <div class="section-count" id="notowned-cnt-label">24 種類</div>
+    </div>
+
+    <svg class="scallop-bottom" viewBox="0 0 960 22" height="22" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,0 Q20,20 40,0 Q60,20 80,0 Q100,20 120,0 Q140,20 160,0 Q180,20 200,0 Q220,20 240,0 Q260,20 280,0 Q300,20 320,0 Q340,20 360,0 Q380,20 400,0 Q420,20 440,0 Q460,20 480,0 Q500,20 520,0 Q540,20 560,0 Q580,20 600,0 Q620,20 640,0 Q660,20 680,0 Q700,20 720,0 Q740,20 760,0 Q780,20 800,0 Q820,20 840,0 Q860,20 880,0 Q900,20 920,0 Q940,20 960,0 L960,22 L0,22 Z" fill="#ecf2e4"/>
+      <path d="M0,0 Q20,20 40,0 Q60,20 80,0 Q100,20 120,0 Q140,20 160,0 Q180,20 200,0 Q220,20 240,0 Q260,20 280,0 Q300,20 320,0 Q340,20 360,0 Q380,20 400,0 Q420,20 440,0 Q460,20 480,0 Q500,20 520,0 Q540,20 560,0 Q580,20 600,0 Q620,20 640,0 Q660,20 680,0 Q700,20 720,0 Q740,20 760,0 Q780,20 800,0 Q820,20 840,0 Q860,20 880,0 Q900,20 920,0 Q940,20 960,0" stroke="#bdc9ac" stroke-width="1" fill="none"/>
+    </svg>
+
+    <div class="cards-grid" id="grid-notOwned"></div>
+    <div class="empty-state" id="empty-notOwned" style="display:none">
+      🎉 全 24 種類コンプリート！おめでとうございます！
+    </div>
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <div class="footer">
+    参照: mame-shiba.com &nbsp;／&nbsp; カードをクリックして所持状況を切り替え
+  </div>
+
+</div><!-- /page -->
+
+<script>
+  const CHARS = [
+    { id: 1,  name: '枝豆しば',         img: 'images/std_edamame.svg',    feature: '好奇心旺盛で、冒険が好き。\nサヤを使って世界を旅する。' },
+    { id: 2,  name: 'ピーナッしば',     img: 'images/std_peanut.svg',     feature: '物怖じせず、どんなことにも積極的。\nいつも殻やぶりな行動。' },
+    { id: 3,  name: 'そら豆しば',       img: 'images/std_sora.svg',       feature: 'おおらかでやさしい。\nどんなことにも動じない。' },
+    { id: 4,  name: '小豆しば',         img: 'images/std_azuki.svg',      feature: '頭の回転が早く、動きもすばやい。\n礼儀正しく、みんなの人気者。' },
+    { id: 5,  name: '黒豆しば',         img: 'images/std_kuromame.svg',   feature: 'いつも誰かをじーっと見ている。\nかくれんぼが得意。' },
+    { id: 6,  name: '納豆しば',         img: 'images/std_nattou02.svg',   feature: 'がんばりやで、ねばり強い。\nちょっと体臭がきつい。' },
+    { id: 7,  name: 'ひよこ豆しば',     img: 'images/std_hiyoko.svg',     feature: 'やんちゃで、わがまま。\nでも、本当はさびしがりや。' },
+    { id: 8,  name: '黒大豆しば',       img: 'images/std_kurodaizu02.svg',feature: 'とってもアクティブで、スポーツが好き。\n負けず嫌い。' },
+    { id: 9,  name: 'グリーンピーしば', img: 'images/std_greenpeas.svg',  feature: 'さびしがりやで、\nいつも仲間を探している。' },
+    { id: 10, name: 'ピスタチオしば',   img: 'images/std_pisutachio.svg', feature: 'よく自分の殻にとじこもる。\nあまり多くを語ろうとしない。' },
+    { id: 11, name: '白大豆しば',       img: 'images/std_shirodaizu02.svg',feature: 'とっても純粋で、豆を疑うことを知らない。\n詩を書くのが趣味。' },
+    { id: 12, name: '大豆しば',         img: 'images/std_daizu.svg',      feature: 'とっても心配性で、おせっかい。\n健康オタク。' },
+    { id: 13, name: '煮豆しば',         img: 'images/std_nimame.svg',     feature: '豆情に厚く、とにかく世話好き。\n実は耳が昆布。' },
+    { id: 14, name: 'チリビーンしば',   img: 'images/std_chiri.svg',      feature: '情熱的で、キザなことを平気で言う。\n燃えるような恋を探している。' },
+    { id: 15, name: 'カシューナッしば', img: 'images/std_kasyunut.svg',   feature: 'へそ曲がりで、\nいつもいじわるなことを言う。' },
+    { id: 16, name: 'アーモンドしば',   img: 'images/std_almond.svg',     feature: 'いつもカリカリしている。\nカカオ豆しばと仲良し。' },
+    { id: 17, name: 'カカオ豆しば',     img: 'images/std_cacao.svg',      feature: 'すべてにおいて考えが甘い。\nアーモンドしばと仲良し。' },
+    { id: 18, name: 'レンズ豆しば',     img: 'images/std_lens.svg',       feature: '常に理論的で、数学やパソコンが得意。\nメガネが特徴。' },
+    { id: 19, name: '虎豆しば',         img: 'images/std_tora.svg',       feature: '自己中心的で、ちょっと乱暴豆。\n借りたものを返さない。' },
+    { id: 20, name: 'コーヒー豆しば',   img: 'images/std_coffee.svg',     feature: 'ダンディで、いつも落ち着いている。\n大人のアドバイスをくれる。' },
+    { id: 21, name: '甘納豆しば',       img: 'images/std_amanattou.svg',  feature: 'おじいちゃんとおばあちゃん。\n昔ながらの豆知識にくわしい。' },
+    { id: 22, name: '刀豆しば',         img: 'images/std_nata.svg',       feature: '忠誠心が強く、まがったことが大嫌い。\n刀「豆宗」を持つ。' },
+    { id: 23, name: 'ムング豆しば',     img: 'images/std_mung.svg',       feature: 'すべてが謎につつまれている。\nその姿をはっきりと見た豆はいない。' },
+    { id: 24, name: 'ジェリービーンしば', img: 'images/std_jelly.svg',    feature: 'アメリカから来たばかりで、\nあまり日本語がうまくない。' },
+  ];
+
+  // Load state
+  let owned = new Set(JSON.parse(localStorage.getItem('mameshiba-owned') || '[]'));
+  let currentFilter = 'all';
+
+  function save() {
+    localStorage.setItem('mameshiba-owned', JSON.stringify([...owned]));
+  }
+
+  function toggle(id) {
+    if (owned.has(id)) owned.delete(id);
+    else owned.add(id);
+    save();
+    render();
+  }
+
+  function setFilter(f, btn) {
+    currentFilter = f;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  }
+
+  function makeCard(char) {
+    const isOwned = owned.has(char.id);
+    const div = document.createElement('div');
+    div.className = 'card' + (isOwned ? ' owned' : '');
+    div.setAttribute('role', 'checkbox');
+    div.setAttribute('aria-checked', isOwned ? 'true' : 'false');
+    div.setAttribute('tabindex', '0');
+    div.onclick = () => toggle(char.id);
+    div.onkeydown = (e) => { if (e.key === ' ' || e.key === 'Enter') toggle(char.id); };
+    div.innerHTML =
+      `<div class="card-stamp">${isOwned ? '✓' : ''}</div>` +
+      `<img class="card-icon" src="${char.img}" alt="${char.name}">` +
+      `<div class="card-name">${char.name}</div>` +
+      `<div class="card-rule"></div>` +
+      `<div class="card-feature">${char.feature.replace(/\n/g, '<br>')}</div>` +
+      `<div class="card-status">${isOwned ? '✔ 所持あり' : '□ 未所持'}</div>`;
+    return div;
+  }
+
+  function render() {
+    const ownedList    = CHARS.filter(c =>  owned.has(c.id));
+    const notOwnedList = CHARS.filter(c => !owned.has(c.id));
+
+    // Update progress
+    document.getElementById('pcnt').textContent = owned.size;
+    document.getElementById('pfill').style.width = (owned.size / 24 * 100) + '%';
+    document.getElementById('owned-cnt-label').textContent    = ownedList.length + ' 種類';
+    document.getElementById('notowned-cnt-label').textContent = notOwnedList.length + ' 種類';
+
+    // Section: owned
+    const secOwned  = document.getElementById('sec-owned');
+    const gridOwned = document.getElementById('grid-owned');
+    const emptyOwned = document.getElementById('empty-owned');
+
+    if (currentFilter === 'notOwned') {
+      secOwned.classList.add('hidden');
+    } else {
+      secOwned.classList.remove('hidden');
+      gridOwned.innerHTML = '';
+      if (ownedList.length === 0) {
+        gridOwned.style.display = 'none';
+        emptyOwned.style.display = 'block';
+      } else {
+        gridOwned.style.display = 'grid';
+        emptyOwned.style.display = 'none';
+        ownedList.forEach(c => gridOwned.appendChild(makeCard(c)));
+      }
+    }
+
+    // Section: not owned
+    const secNot  = document.getElementById('sec-notOwned');
+    const gridNot = document.getElementById('grid-notOwned');
+    const emptyNot = document.getElementById('empty-notOwned');
+
+    if (currentFilter === 'owned') {
+      secNot.classList.add('hidden');
+    } else {
+      secNot.classList.remove('hidden');
+      gridNot.innerHTML = '';
+      if (notOwnedList.length === 0) {
+        gridNot.style.display = 'none';
+        emptyNot.style.display = 'block';
+      } else {
+        gridNot.style.display = 'grid';
+        emptyNot.style.display = 'none';
+        notOwnedList.forEach(c => gridNot.appendChild(makeCard(c)));
+      }
+    }
+  }
+
+  render();
+</script>
+</body>
+</html>
